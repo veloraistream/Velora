@@ -2293,7 +2293,6 @@
                     Download
                 </button>
                 <button class="yt-pill-btn" id="watchListBtn">+ Save to List</button>
-                <button class="yt-pill-btn" id="watchRateBtn" style="display:none;" onclick="rateCurrentStream()">⭐ RATE</button>
                 <button class="yt-pill-btn" onclick="showToast('Link copied!')">Share</button>
             </div>
 
@@ -3550,29 +3549,6 @@
             }
         }
 
-        async function rateCurrentStream() {
-            if (!currentRemoteStreamId || !window.supabaseClient) return;
-            const { data: authData, error: authError } = await window.supabaseClient.auth.getUser();
-            if (authError || !authData || !authData.user) {
-                showToast('Qiimeynta si aad u bixiso waa inaad marka hore gashaa account.');
-                return;
-            }
-            const raw = prompt('Qiimee filimkan 1 ilaa 5:');
-            if (raw === null) return;
-            const score = Number(raw);
-            if (!Number.isInteger(score) || score < 1 || score > 5) return showToast('Geli qiime 1 ilaa 5 ah.');
-            try {
-                const { error } = await window.supabaseClient
-                    .from('stream_ratings')
-                    .upsert({ stream_id: currentRemoteStreamId, user_id: authData.user.id, rating: score }, { onConflict: 'stream_id,user_id' });
-                if (error) throw error;
-                await refreshStreamStats(currentRemoteStreamId);
-                showToast('Waad ku mahadsan tahay qiimeyntaada!');
-            } catch (err) {
-                console.error('Rating error:', err);
-                showToast(`Qiimeynta lama keydin: ${err.message || 'Hubi account-kaaga.'}`);
-            }
-        }
 
         async function uploadFileToStorage(bucketName, file) {
             if (!file || !window.supabaseClient) return '';
@@ -3634,15 +3610,7 @@
             }
             if (!window.supabaseClient) return showToast('Supabase kuma xirna. Hubi internet-ka iyo Supabase SDK.');
 
-            // Uploads are restricted to signed-in users by the included Supabase SQL policies.
-            try {
-                const { data: authCheck, error: authCheckError } = await window.supabaseClient.auth.getUser();
-                if (authCheckError || !authCheck?.user) {
-                    return showToast('Fadlan marka hore gal account-ka admin-ka si filimka loo keydiyo.');
-                }
-            } catch (authErr) {
-                return showToast('Login-ka Supabase lama xaqiijin. Mar kale gal account-ka.');
-            }
+            // Public upload: no login or admin account is required.
 
             btn.disabled = true;
             btn.innerText = 'UPLOADING...';

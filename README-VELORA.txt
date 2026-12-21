@@ -1,18 +1,18 @@
-VELORA STREAM — COMPLETE SUPABASE PACKAGE
+VELORA STREAM — PUBLIC UPLOAD PACKAGE
 
 Files included:
-- index.html — your supplied website with the Supabase project connected. Existing design and page sections are preserved. Upload now checks that an admin account is signed in before sending media.
-- VELORA-SUPABASE-SETUP.sql — safe setup for the streams table fields, public playback buckets, and authenticated upload policies. It does not change an existing streams primary-key type or existing statistics tables/views.
+- index.html — your existing website; original design/layout retained. Upload no longer asks for login or an admin account.
+- VELORA-SUPABASE-SETUP.sql — safe setup for streams fields and public media buckets, including anonymous uploads.
 
 INSTALL
 1. Open Supabase Dashboard for project qgvlixsrsgzdkomptfms.
 2. Open SQL Editor and run the entire VELORA-SUPABASE-SETUP.sql file.
-3. In Supabase Authentication, create/sign in with the admin account you will use for uploading.
-4. Replace the old website index.html with the index.html from this ZIP, then publish/deploy again.
-5. Sign in on the website, then upload a poster/video and publish.
+3. Replace the old website index.html with this package's index.html.
+4. Deploy/publish the website again.
+5. Open Upload Stream and publish a movie or series. No login/admin account is required.
 
-IMPORTANT
-- Public visitors can read/play uploaded media; only signed-in users can upload/edit/delete.
-- Video bucket is configured for up to 2 GB per file, but your Supabase plan may impose lower limits. Very large videos may require resumable uploads or external video hosting.
-- Existing stream_stats, stream_views and stream_ratings objects are intentionally not modified to avoid breaking your current database. Statistics may show a warning if those optional objects are not configured.
-- Never use a service_role/secret key in browser code. This site uses the public anon key only.
+IMPORTANT SECURITY NOTE
+Public upload is enabled by request: anyone who can access the website/backend can upload files to the posters/videos buckets and add stream records. This can be abused for spam, storage usage, or unwanted content. Public visitors can read/play media. Updating/deleting stream records and storage objects remains limited to authenticated users by the included policies; no admin login screen is provided by this package.
+
+The setup intentionally does not alter streams.id, existing statistics tables, or existing views. Existing stream_stats, stream_views and stream_ratings objects are left untouched. Some optional rating/view features may depend on your existing database schema.
+Never put a Supabase service_role/secret key in browser code; use only the public anon key.

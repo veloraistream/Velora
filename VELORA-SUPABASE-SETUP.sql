@@ -40,15 +40,18 @@ alter table public.streams enable row level security;
 drop policy if exists "Public can read streams" on public.streams;
 create policy "Public can read streams" on public.streams for select to anon, authenticated using (true);
 drop policy if exists "Signed in users can add streams" on public.streams;
-create policy "Signed in users can add streams" on public.streams for insert to authenticated with check (auth.uid() is not null);
+drop policy if exists "Anyone can add streams" on public.streams;
+create policy "Anyone can add streams" on public.streams for insert to anon, authenticated with check (true);
 drop policy if exists "Signed in users can update streams" on public.streams;
 create policy "Signed in users can update streams" on public.streams for update to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
 drop policy if exists "Signed in users can delete streams" on public.streams;
 create policy "Signed in users can delete streams" on public.streams for delete to authenticated using (auth.uid() is not null);
 grant select on public.streams to anon, authenticated;
-grant insert, update, delete on public.streams to authenticated;
+grant insert on public.streams to anon, authenticated;
+grant update, delete on public.streams to authenticated;
 
--- Public playback, authenticated upload. File size limits are also subject to your Supabase plan.
+-- Public playback and public uploads (no login/admin account required).
+-- Anyone can upload media; public visitors can read/play it. File size limits depend on your Supabase plan.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('posters', 'posters', true, 52428800, array['image/jpeg','image/png','image/webp','image/gif'])
 on conflict (id) do update set public = true;
@@ -60,7 +63,8 @@ drop policy if exists "Public can view Velora media" on storage.objects;
 create policy "Public can view Velora media" on storage.objects for select to anon, authenticated
 using (bucket_id in ('posters','videos'));
 drop policy if exists "Signed in users can upload Velora media" on storage.objects;
-create policy "Signed in users can upload Velora media" on storage.objects for insert to authenticated
+drop policy if exists "Anyone can upload Velora media" on storage.objects;
+create policy "Anyone can upload Velora media" on storage.objects for insert to anon, authenticated
 with check (bucket_id in ('posters','videos'));
 drop policy if exists "Signed in users can update Velora media" on storage.objects;
 create policy "Signed in users can update Velora media" on storage.objects for update to authenticated
